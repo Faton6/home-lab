@@ -467,7 +467,7 @@ func TestAppDashboard(t *testing.T) {
 		t.Errorf("dedicated = %v, ожидалось {}", dedicated)
 	}
 	services := objectField(t, d, "services")
-	if len(services) != len(orbit.Services) || services["telegram"] != "Telegram" || services["openai"] != "ChatGPT" {
+	if len(services) != len(orbit.Services) || services["telegram"] != "Telegram" || services["openai"] != "ChatGPT" || services["deepseek"] != "DeepSeek" {
 		t.Errorf("services = %v", services)
 	}
 	assertJSONStrings(t, "enabled", d["enabled"], []string{"telegram", "instagram", "youtube"})
@@ -1309,14 +1309,16 @@ func TestAppSubProfiles(t *testing.T) {
 	if err := json.Unmarshal(res.body, &profiles); err != nil {
 		t.Fatalf("профили: %v", err)
 	}
-	if len(profiles) != 2 {
-		t.Fatalf("профилей %d, ожидалось 2", len(profiles))
+	if len(profiles) != 4 {
+		t.Fatalf("профилей %d, ожидалось 4", len(profiles))
 	}
-	if profiles[0]["remarks"] != "Домашний" || profiles[1]["remarks"] != "Мобильный" {
-		t.Errorf("remarks = %v, %v", profiles[0]["remarks"], profiles[1]["remarks"])
+	for i, want := range []string{"Домашний · Всё", "Домашний · Сервисы", "Мобильный · Всё", "Мобильный · Сервисы"} {
+		if profiles[i]["remarks"] != want {
+			t.Errorf("remarks[%d] = %v, ожидалось %v", i, profiles[i]["remarks"], want)
+		}
 	}
 	homeNode := vlessOutbound(t, profiles[0])
-	lteNode := vlessOutbound(t, profiles[1])
+	lteNode := vlessOutbound(t, profiles[2])
 	if sec := homeNode["streamSettings"].(map[string]any)["security"]; sec != "tls" {
 		t.Errorf("home security = %v", sec)
 	}
@@ -1351,7 +1353,7 @@ func TestAppSubProfiles(t *testing.T) {
 	if err := json.Unmarshal(res.body, &profiles); err != nil {
 		t.Fatalf("профили после relay: %v", err)
 	}
-	out := outboundsByTag(t, profiles[1])
+	out := outboundsByTag(t, profiles[2])
 	security := func(tag string) string {
 		t.Helper()
 		o, ok := out[tag]
@@ -1395,11 +1397,11 @@ func TestAppSubProfiles(t *testing.T) {
 	if err := json.Unmarshal(res.body, &legacyProfiles); err != nil {
 		t.Fatalf("legacy профили: %v", err)
 	}
-	if len(legacyProfiles) != 2 {
-		t.Fatalf("legacy профилей %d", len(legacyProfiles))
+	if len(legacyProfiles) != 4 {
+		t.Fatalf("legacy профилей %d, ожидалось 4", len(legacyProfiles))
 	}
 	manualUUID := strings.TrimPrefix(strings.Split(homeLink, "@")[0], "vless://")
-	for i, wantRemarks := range []string{"Домашний", "Мобильный"} {
+	for i, wantRemarks := range []string{"Домашний · Всё", "Домашний · Сервисы", "Мобильный · Всё", "Мобильный · Сервисы"} {
 		node := vlessOutbound(t, legacyProfiles[i])
 		if legacyProfiles[i]["remarks"] != wantRemarks {
 			t.Errorf("legacy remarks[%d] = %v", i, legacyProfiles[i]["remarks"])
@@ -1409,7 +1411,7 @@ func TestAppSubProfiles(t *testing.T) {
 			t.Errorf("legacy settings[%d] = %v", i, settings)
 		}
 	}
-	lout := outboundsByTag(t, legacyProfiles[1])
+	lout := outboundsByTag(t, legacyProfiles[2])
 	if o, ok := lout["via-1-0"]; !ok {
 		t.Error("нет via-1-0 в ручном мобильном профиле")
 	} else if got := o["settings"].(map[string]any)["id"]; got != manualUUID {
@@ -1427,7 +1429,7 @@ func TestAppSubProfiles(t *testing.T) {
 	if err := json.Unmarshal(res.body, &profiles); err != nil {
 		t.Fatalf("профили capped: %v", err)
 	}
-	if !outboundTags(t, profiles[1])[cappedTag] {
+	if !outboundTags(t, profiles[2])[cappedTag] {
 		t.Fatalf("провайдер capped не попал в мобильный профиль")
 	}
 	if outboundTags(t, profiles[0])[cappedTag] {
@@ -1441,7 +1443,7 @@ func TestAppSubProfiles(t *testing.T) {
 	if err := json.Unmarshal(res.body, &profiles); err != nil {
 		t.Fatalf("профили после usage: %v", err)
 	}
-	if outboundTags(t, profiles[1])[cappedTag] {
+	if outboundTags(t, profiles[2])[cappedTag] {
 		t.Errorf("исчерпанный провайдер остался в мобильном профиле")
 	}
 

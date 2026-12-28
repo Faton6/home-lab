@@ -179,6 +179,38 @@ func TestTunDNSRule(t *testing.T) {
 	}
 }
 
+// TestBuildFull — профиль «Всё»: весь tcp/udp-трафик уходит в balancer via-0-,
+// правил по сервисам/доменам нет; DNS-правило tunIn:53 стоит перед ним.
+func TestBuildFull(t *testing.T) {
+	profile := orbit.BuildFull(orbit.Node{StreamSettings: map[string]any{}}, nil, false, nil)
+	if profile["remarks"] != "Домашний · Всё" {
+		t.Fatalf("remarks = %v, ожидалось «Домашний · Всё»", profile["remarks"])
+	}
+	routing, ok := profile["routing"].(map[string]any)
+	if !ok {
+		t.Fatalf("profile[routing] не map: %T", profile["routing"])
+	}
+	rules, ok := routing["rules"].([]any)
+	if !ok || len(rules) != 2 {
+		t.Fatalf("ожидалось 2 правила (dns, всё через VPN), получено %d: %v", len(rules), routing["rules"])
+	}
+	dnsRule := rules[0].(map[string]any)
+	if dnsRule["port"] != "53" || dnsRule["outboundTag"] != "via-0-0" {
+		t.Fatalf("dns-правило = %v, ожидалось tunIn:53 -> via-0-0", dnsRule)
+	}
+	all := rules[1].(map[string]any)
+	if all["network"] != "tcp,udp" || all["balancerTag"] != "via-0-" {
+		t.Fatalf("правило «всё» = %v, ожидалось network tcp,udp -> balancerTag via-0-", all)
+	}
+	if _, has := all["outboundTag"]; has {
+		t.Fatalf("правило «всё» не должно ссылаться на outboundTag: %v", all)
+	}
+	mobile := orbit.BuildFull(orbit.Node{StreamSettings: map[string]any{}}, nil, true, nil)
+	if mobile["remarks"] != "Мобильный · Всё" {
+		t.Fatalf("мобильный remarks = %v, ожидалось «Мобильный · Всё»", mobile["remarks"])
+	}
+}
+
 func TestInvalidRanges(t *testing.T) {
 	for _, value := range []string{"192.0.2.1/24", "300.1.1.1", "bad host", "geoip:unknown", "2001:db8::/130"} {
 		t.Run(value, func(t *testing.T) {

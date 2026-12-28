@@ -1209,7 +1209,9 @@ func (a *App) handleProfiles(w http.ResponseWriter, r *http.Request) {
 				ID: p.ID, Priority: p.Priority, LimitGB: p.LimitGB, Nodes: nodes,
 			})
 		}
-		result = make([]map[string]any, 0, 2)
+		// На каждый режим — два профиля: «Всё» (весь трафик через VPN) и
+		// «Сервисы» (через VPN только выбранные сервисы и домены).
+		result = make([]map[string]any, 0, 4)
 		for _, mode := range []string{"home", "lte"} {
 			pools := Eligible(providers, snap.usage, len(snap.users), user.ID, mode)
 			var wsExit *Node
@@ -1217,9 +1219,11 @@ func (a *App) handleProfiles(w http.ResponseWriter, r *http.Request) {
 				home := exits["home"]
 				wsExit = &home
 			}
-			conf := Build(exits[mode], pools, snap.services, snap.domains, mode == "lte",
-				snap.networks, wsExit)
-			result = append(result, conf)
+			result = append(result,
+				BuildFull(exits[mode], pools, mode == "lte", wsExit),
+				Build(exits[mode], pools, snap.services, snap.domains, mode == "lte",
+					snap.networks, wsExit),
+			)
 		}
 		return nil
 	})

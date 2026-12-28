@@ -1531,7 +1531,7 @@ func TestIssueRotationAndRemoval(t *testing.T) {
 		orbit.Build(acc.LTE, nil, defaultServices, nil, true, nil, &acc.Home),
 	}
 	remarks := []string{profiles[0]["remarks"].(string), profiles[1]["remarks"].(string)}
-	if !equalStrings(remarks, []string{"Домашний", "Мобильный"}) {
+	if !equalStrings(remarks, []string{"Домашний · Сервисы", "Мобильный · Сервисы"}) {
 		t.Errorf("remarks = %v", remarks)
 	}
 	homeNode := vlessOutbound(t, profiles[0])
@@ -1661,7 +1661,7 @@ func TestFallbackExpiryAndLegacy(t *testing.T) {
 	users = env.users()
 	legacy = users[1]
 	legacyOrbit := nodeFromJSON(t, legacy.Endpoint)
-	if mobile := orbit.Build(legacyOrbit, nil, defaultServices, nil, true, nil, nil); mobile["remarks"] != "Мобильный" {
+	if mobile := orbit.Build(legacyOrbit, nil, defaultServices, nil, true, nil, nil); mobile["remarks"] != "Мобильный · Сервисы" {
 		t.Errorf("legacy-профиль не собирается: remarks = %v", mobile["remarks"])
 	}
 

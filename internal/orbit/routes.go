@@ -25,7 +25,7 @@ import (
 // Services — поддерживаемые сервисы (ключ → подпись), как SERVICES в routes.py.
 var Services = map[string]string{
 	"telegram": "Telegram", "instagram": "Instagram", "youtube": "YouTube",
-	"discord": "Discord", "openai": "ChatGPT", "whatsapp": "WhatsApp",
+	"discord": "Discord", "openai": "ChatGPT", "deepseek": "DeepSeek", "whatsapp": "WhatsApp",
 	"netflix": "Netflix", "twitter": "X / Twitter", "spotify": "Spotify",
 	"twitch": "Twitch", "github": "GitHub", "tiktok": "TikTok",
 	"reddit": "Reddit", "facebook": "Facebook",
@@ -394,9 +394,23 @@ func Feed(text, group string) (map[string][]Node, int, error) {
 	return nodes, skipped, nil
 }
 
-// Build — build() из routes.py: профиль Xray (outbounds, balancers, rules,
-// observatory) для home/lte; modern-развёртку VLESS делает приложение.
+// Build — профиль «Сервисы»: выбранные сервисы и домены идут через VPN
+// (balancer via-0-), остальной трафик — напрямую (direct).
 func Build(exit Node, pools []Pool, services, domains []string, mobile bool, networks map[string][]string, wsExit *Node) map[string]any {
+	sites, ips := RouteTargets(services, domains, networks)
+	return buildProfile(exit, pools, sites, ips, mobile, wsExit, false)
+}
+
+// BuildFull — профиль «Всё»: весь tcp/udp-трафик идёт через VPN (balancer
+// via-0-), правила по сервисам/доменам не добавляются.
+func BuildFull(exit Node, pools []Pool, mobile bool, wsExit *Node) map[string]any {
+	return buildProfile(exit, pools, nil, nil, mobile, wsExit, true)
+}
+
+// buildProfile — build() из routes.py: профиль Xray (outbounds, balancers,
+// rules, observatory) для home/lte; modern-развёртку VLESS делает приложение.
+// full=true — default-правило ведёт весь трафик в balancer via-0-.
+func buildProfile(exit Node, pools []Pool, sites, ips []string, mobile bool, wsExit *Node, full bool) map[string]any {
 	exitMap := flatMap(nodeToMap(exit))
 	var wsMap map[string]any
 	if wsExit != nil {
@@ -474,7 +488,6 @@ func Build(exit Node, pools []Pool, services, domains []string, mobile bool, net
 			})
 		}
 	}
-	sites, ips := RouteTargets(services, domains, networks)
 	if len(sites) > 0 {
 		rules = append(rules, map[string]any{"type": "field", "domain": sites, "balancerTag": tags[0]})
 	}
@@ -494,10 +507,21 @@ func Build(exit Node, pools []Pool, services, domains []string, mobile bool, net
 		"type": "field", "inboundTag": []string{"tunIn"},
 		"network": "tcp,udp", "port": "53", "outboundTag": "via-0-0",
 	})
-	rules = append(rules, map[string]any{"type": "field", "network": "tcp,udp", "outboundTag": "direct"})
+	if full {
+		// «Всё»: весь трафик — через VPN; fallback у balancer via-0- ведёт
+		// в next-1 (провайдеры) и дальше direct, как устроены тиры.
+		rules = append(rules, map[string]any{"type": "field", "network": "tcp,udp", "balancerTag": tags[0]})
+	} else {
+		rules = append(rules, map[string]any{"type": "field", "network": "tcp,udp", "outboundTag": "direct"})
+	}
 	remarks := "Домашний"
 	if mobile {
 		remarks = "Мобильный"
+	}
+	if full {
+		remarks += " · Всё"
+	} else {
+		remarks += " · Сервисы"
 	}
 	return map[string]any{
 		"remarks": remarks,
