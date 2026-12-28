@@ -91,12 +91,13 @@ func TestScopeAndRuleOrder(t *testing.T) {
 		t.Fatalf("profile[routing] не map: %T", profile["routing"])
 	}
 	rules, ok := routing["rules"].([]any)
-	if !ok || len(rules) != 3 {
-		t.Fatalf("ожидалось 3 правила (site, network, default), получено %d: %v", len(rules), routing["rules"])
+	if !ok || len(rules) != 4 {
+		t.Fatalf("ожидалось 4 правила (site, network, dns, default), получено %d: %v", len(rules), routing["rules"])
 	}
 	site := rules[0].(map[string]any)
 	network := rules[1].(map[string]any)
-	def := rules[2].(map[string]any)
+	dnsRule := rules[2].(map[string]any)
+	def := rules[3].(map[string]any)
 
 	wantSites := []string{"geosite:youtube", "geosite:telegram", "domain:example.org"}
 	if gotSites := toStrings(site["domain"]); !equalStrings(gotSites, wantSites) {
@@ -127,9 +128,54 @@ func TestScopeAndRuleOrder(t *testing.T) {
 	if def["outboundTag"] != "direct" {
 		t.Fatalf("default.outboundTag = %v, ожидалось direct", def["outboundTag"])
 	}
+	if !equalStrings(toStrings(dnsRule["inboundTag"]), []string{"tunIn"}) || dnsRule["network"] != "tcp,udp" ||
+		dnsRule["port"] != "53" || dnsRule["outboundTag"] != "via-0-0" {
+		t.Fatalf("dns-правило = %v, ожидалось tunIn/tcp,udp/53 -> via-0-0", dnsRule)
+	}
 	sites, ips := orbit.RouteTargets(nil, nil, groups)
 	if len(sites) != 0 || len(ips) != 0 {
 		t.Fatalf("RouteTargets(nil, nil, groups) = %v, %v, ожидалось пусто", sites, ips)
+	}
+}
+
+// TestTunDNSRule — DNS из TUN-инбаунда OneXray (tunIn:53) идёт через выходной
+// узел via-0-0 до default-правила «direct». Иначе OneXray в provider-режиме
+// подставляет свой DNS (правило tunIn:53 -> app-remna-dns с dialerProxy на
+// app-vpn-dns-direct, то есть напрямую tcp://8.8.8.8), его режет
+// autoSystemWfpBlockLeak — резолвинг умирает целиком.
+func TestTunDNSRule(t *testing.T) {
+	profile := orbit.Build(orbit.Node{StreamSettings: map[string]any{}}, nil, nil, nil, false, nil, nil)
+	routing, ok := profile["routing"].(map[string]any)
+	if !ok {
+		t.Fatalf("profile[routing] не map: %T", profile["routing"])
+	}
+	rules, ok := routing["rules"].([]any)
+	if !ok || len(rules) != 2 {
+		t.Fatalf("ожидалось 2 правила (dns, default), получено %d: %v", len(rules), routing["rules"])
+	}
+	dnsRule := rules[0].(map[string]any)
+	// OneXray VpnConfigAdapter.hasDnsRule: '${rule.port}' == '53' и inboundTag
+	// содержит tunIn — ровно эти поля и отключают подстановку app-remna-dns.
+	if !equalStrings(toStrings(dnsRule["inboundTag"]), []string{"tunIn"}) {
+		t.Fatalf("dns.inboundTag = %v, ожидалось [tunIn]", dnsRule["inboundTag"])
+	}
+	if dnsRule["port"] != "53" || dnsRule["network"] != "tcp,udp" || dnsRule["outboundTag"] != "via-0-0" {
+		t.Fatalf("dns-правило = %v, ожидалось port 53 tcp,udp -> via-0-0", dnsRule)
+	}
+	if _, has := dnsRule["balancerTag"]; has {
+		t.Fatalf("dns-правило не должно зависеть от balancer/observatory: %v", dnsRule)
+	}
+	if def := rules[1].(map[string]any); def["outboundTag"] != "direct" {
+		t.Fatalf("последнее правило = %v, ожидалось direct", def)
+	}
+	found := false
+	for _, raw := range profile["outbounds"].([]any) {
+		if out := raw.(map[string]any); out["tag"] == "via-0-0" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("в профиле нет outbound via-0-0, на который ссылается dns-правило")
 	}
 }
 

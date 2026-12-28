@@ -6037,6 +6037,15 @@
      "rules": [
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -6145,6 +6154,15 @@
      "rules": [
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -6221,6 +6239,15 @@
     "routing": {
      "domainStrategy": "AsIs",
      "rules": [
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
       {
        "type": "field",
        "network": "tcp,udp",
@@ -6372,6 +6399,15 @@
       },
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -6510,6 +6546,15 @@
         "2a0a:f280::/32"
        ],
        "balancerTag": "via-0-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -6796,6 +6841,15 @@
         "2a0a:f280::/32"
        ],
        "balancerTag": "via-0-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -7118,6 +7172,15 @@
         "2a0a:f280::/32"
        ],
        "balancerTag": "via-0-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -7478,6 +7541,15 @@
         "8.8.8.8"
        ],
        "balancerTag": "via-0-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -7846,6 +7918,15 @@
       },
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -8106,6 +8187,15 @@
       },
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -8309,6 +8399,15 @@
         "next-1"
        ],
        "balancerTag": "via-3-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -8554,6 +8653,15 @@
       },
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -8689,6 +8797,15 @@
         "next-1"
        ],
        "balancerTag": "via-5-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -8895,6 +9012,15 @@
         "next-1"
        ],
        "balancerTag": "via-2-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",
@@ -9133,6 +9259,15 @@
       },
       {
        "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
        "network": "tcp,udp",
        "outboundTag": "direct"
       }
@@ -9349,6 +9484,15 @@
         "next-1"
        ],
        "balancerTag": "via-2-"
+      },
+      {
+       "type": "field",
+       "inboundTag": [
+        "tunIn"
+       ],
+       "network": "tcp,udp",
+       "port": "53",
+       "outboundTag": "via-0-0"
       },
       {
        "type": "field",

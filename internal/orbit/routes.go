@@ -481,6 +481,19 @@ func Build(exit Node, pools []Pool, services, domains []string, mobile bool, net
 	if len(ips) > 0 {
 		rules = append(rules, map[string]any{"type": "field", "ip": ips, "balancerTag": tags[0]})
 	}
+	// DNS из TUN-инбаунда OneXray (tunIn) — через выходной узел via-0-0.
+	// Своего DNS-блока в профиле нет, и без этого правила OneXray в
+	// provider-режиме подставляет свой: tunIn:53 -> app-remna-dns с
+	// dialerProxy на app-vpn-dns-direct (freedom), то есть DNS уходит
+	// напрямую на tcp://8.8.8.8, его режет autoSystemWfpBlockLeak — и
+	// резолвинг умирает целиком («сеть пропадает»). Правило с inboundTag
+	// tunIn и port 53 отключает подстановку (VpnConfigAdapter.hasDnsRule) и
+	// ведёт DNS по VPN-цепочке; outboundTag вместо balancerTag — чтобы DNS
+	// не зависел от observatory/leastPing в первые секунды после запуска.
+	rules = append(rules, map[string]any{
+		"type": "field", "inboundTag": []string{"tunIn"},
+		"network": "tcp,udp", "port": "53", "outboundTag": "via-0-0",
+	})
 	rules = append(rules, map[string]any{"type": "field", "network": "tcp,udp", "outboundTag": "direct"})
 	remarks := "Домашний"
 	if mobile {
