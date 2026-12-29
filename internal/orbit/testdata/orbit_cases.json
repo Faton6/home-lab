@@ -6030,6 +6030,10 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6043,6 +6047,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -6147,6 +6158,10 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6160,6 +6175,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -6234,6 +6256,10 @@
      {
       "streamSettings": {},
       "tag": "via-0-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6247,6 +6273,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -6361,6 +6394,10 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6405,6 +6442,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -6513,6 +6557,10 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6555,6 +6603,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -6802,6 +6857,10 @@
        }
       },
       "tag": "via-7-1"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -6850,6 +6909,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -7133,6 +7199,10 @@
        }
       },
       "tag": "via-7-1"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -7181,6 +7251,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -7507,6 +7584,10 @@
        }
       },
       "tag": "via-9-1"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -7550,6 +7631,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -7890,6 +7978,10 @@
        }
       },
       "tag": "via-3-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -7924,6 +8016,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -8146,6 +8245,10 @@
        }
       },
       "tag": "via-5-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -8193,6 +8296,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -8388,6 +8498,10 @@
        }
       },
       "tag": "via-3-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -8408,6 +8522,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -8612,6 +8733,10 @@
        }
       },
       "tag": "via-4-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -8659,6 +8784,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -8786,6 +8918,10 @@
       "settings": {
        "inboundTag": "next-1"
       }
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -8806,6 +8942,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -9001,6 +9144,10 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -9021,6 +9168,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -9218,6 +9372,10 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -9265,6 +9423,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",
@@ -9473,6 +9638,10 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "block-ipv6",
+      "protocol": "blackhole"
      }
     ],
     "routing": {
@@ -9493,6 +9662,13 @@
        "network": "tcp,udp",
        "port": "53",
        "outboundTag": "via-0-0"
+      },
+      {
+       "type": "field",
+       "ip": [
+        "::/0"
+       ],
+       "outboundTag": "block-ipv6"
       },
       {
        "type": "field",

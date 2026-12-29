@@ -507,6 +507,18 @@ func buildProfile(exit Node, pools []Pool, sites, ips []string, mobile bool, wsE
 		"type": "field", "inboundTag": []string{"tunIn"},
 		"network": "tcp,udp", "port": "53", "outboundTag": "via-0-0",
 	})
+	if !full {
+		// Неотмеченный IPv6 в «Сервисах» не пускаем в direct, а закрываем
+		// blackhole: в TUN-режиме OneXray маршрут ::/0 ведёт в туннель и TCP-
+		// connect локально «успешен», а прямой dial в IPv6 без аплинка у
+		// хоста молча висит — приложения (Яндекс и др. с AAAA) ждут таймаут
+		// вместо немедленного перехода на IPv4. Blackhole рвёт соединение
+		// сразу, и Happy Eyeballs уходит на IPv4. DNS-правило выше (tunIn:53)
+		// IPv6-DNS по-прежнему ведёт через via-0-0; сервисы из списка идут
+		// через VPN и по IPv6 (их правила стоят раньше).
+		out = append(out, map[string]any{"tag": "block-ipv6", "protocol": "blackhole"})
+		rules = append(rules, map[string]any{"type": "field", "ip": []string{"::/0"}, "outboundTag": "block-ipv6"})
+	}
 	if full {
 		// «Всё»: весь трафик — через VPN; fallback у balancer via-0- ведёт
 		// в next-1 (провайдеры) и дальше direct, как устроены тиры.
