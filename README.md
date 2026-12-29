@@ -25,7 +25,7 @@ KeenDNS. [Как устроены каталог и доступ](deploy/home-ca
 | Homarr | `homarr` (штатный образ, digest закреплён) | 7575 | Единая панель: доски «home» и «orbit», Custom Widgets v2 |
 | homeapp API | `home-api` (образ `homeapp/api:1`, подкоманда `api`) | 8080 (внутри сети) | Адаптер для виджетов: `/studio/*`, `/lab/*`, календарь iCal |
 | homeapp чат | `home-chat` (образ `homeapp/api:1`, подкоманда `chat`) | 7576 | Чат Hermes (профили `ctf/prog/ptlab/research`), iframe на доске |
-| Orbit UI | `home-orbit-ui` (образ `homeapp/api:1`, подкоманда `orbit-ui`) | 7577 | Полная панель Orbit для LAN; в Homarr — нативный виджет «Orbit · Управление» |
+| Orbit UI | `home-orbit-ui` (образ `homeapp/api:1`, подкоманда `orbit-ui`) | 7577 | Полная панель Orbit; в Homarr — iframe-виджет на доске orbit |
 | Navidrome | `navidrome` | 4533 (внутри сети) | Музыкальная библиотека; интеграция Homarr + виджет mediaServer |
 | Контур (Studio) | `home_service-studio-1` (build: `hub/Dockerfile`) | 8787 | Студия: публикации, подборки Immich, `viblearn` |
 | Studio vision (опц.) | `studio-vision` (Ollama) | — | Локальные подписи к изображениям (профиль `vision`) |

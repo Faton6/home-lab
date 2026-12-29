@@ -25,8 +25,8 @@ ISSUE_FORM = """
     : !(data.state.trusted.accounts ?? []).some(a=>!a.uid) ? <Text size="xs" c="dimmed">Свободных профилей нет. Добавьте профиль в VLESS Manager и обновите каталог.</Text>
     : <Stack gap={6}>
       <Group gap={6} align="flex-end">
-        <Select bind="issueRef" searchable size="xs" style={{flex:"2 1 190px",minWidth:0}}
-          placeholder="Свободный профиль VPN" nothingFoundMessage="Нет такого профиля"
+        <NativeSelect bind="issueRef" size="xs" style={{flex:"2 1 190px",minWidth:0}}
+          placeholder="Свободный профиль VPN"
           resetKey={(data.state.users ?? []).map(u=>u.id).join(",")}
           data={data.state.trusted.accounts.filter(a=>!a.uid).map(a=>({value:a.ref,label:a.name}))} />
         <TextInput bind="issueName" size="xs" disabled={!inputs.issueRef} maxLength={60} style={{flex:"1 1 155px",minWidth:0}}

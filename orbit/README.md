@@ -1,6 +1,6 @@
 # Orbit
 
-В AI-Home-Lab управление встроено в Homarr нативным виджетом «Orbit · Управление» (доска orbit); локальная панель подкоманды `orbit-ui` образа `homeapp/api:1` (7577) остаётся LAN-вариантом. Сервер Orbit — Go-бинарь `/opt/orbit/orbit` (`cmd/orbit` + `internal/orbit`); локально запускается `go run ./cmd/orbit` и слушает http://127.0.0.1:8765.
+В AI-Home-Lab управление Orbit встроено в Homarr штатным iframe-виджетом на доске orbit — это панель подкоманды `orbit-ui` образа `homeapp/api:1` (http://192.168.1.100:7577, `allowModals: true` — панели нужен `<dialog>.showModal()`). Нативный Custom Widget v2 «Orbit · Управление» удалён: в рантайме виджетов Homarr Mantine Select рисует список прозрачным и не выбирает значение; iframe-виджет — штатный код Homarr и переживает его обновления. Ставится `tools/homarr/orbit_admin_install.py`. Сервер Orbit — Go-бинарь `/opt/orbit/orbit` (`cmd/orbit` + `internal/orbit`); локально запускается `go run ./cmd/orbit` и слушает http://127.0.0.1:8765.
 
 ## Настройка
 

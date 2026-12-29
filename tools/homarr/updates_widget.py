@@ -1,6 +1,15 @@
 """Maintenance · Updates — Homarr Custom Widget v2 (host update scripts + AI fix worker)."""
 
-from orbit_admin_widget import act
+def act(path, fields, confirm, invalidate="state", **fixed):
+    return {
+        "kind": "action",
+        "path": path,
+        "permission": "full",
+        "method": "POST",
+        "confirmation": confirm,
+        "invalidates": [invalidate],
+        "body": {**{k: {"$param": k} for k in fields.split()}, **fixed},
+    }
 
 REQUESTS = {
     "state": {"path": "/lab/updates/status", "permission": "full", "cacheSeconds": 0},
