@@ -41,6 +41,12 @@ const (
 	doctorTimeout  = 40 * time.Second
 	installTimeout = 1800 * time.Second
 	planTTL        = 300 * time.Second
+	publishTimeout = 300 * time.Second
+
+	// publishHelper — root-скрипт публикации порта хоста (правит compose-файл
+	// homeapp и пересоздаёт контейнер); вызывается через sudo -n из home-catalog.
+	publishHelper = "/opt/home-catalog/publish-port.sh"
+	sudoCLI       = "/usr/bin/sudo"
 )
 
 // selfHostCLI — путь к self-host (CLI из catalog.py). Переменная, а не
@@ -108,6 +114,10 @@ var special = map[string]bool{
 	"vector": true, "loki": true, "prometheus": true, "victoria-metrics": true,
 	"ollama": true, "lldap": true, "syncthing": true, "plex": true,
 }
+
+// publishable — приложения, которым можно опубликовать порт хоста из виджета:
+// id → внутренний порт контейнера (compose-проект homeapp, publishHelper).
+var publishable = map[string]int{"navidrome": 4533}
 
 // Config — параметры home-catalog; нулевые поля заменяются прод-дефолтами.
 type Config struct {
@@ -1215,7 +1225,7 @@ func (s *Service) operation(path string, body any) (any, error) {
 			return nil, err
 		}
 		return jobResponse{Job: j}, nil
-	case "/plan", "/install", "/domain":
+	case "/plan", "/install", "/domain", "/publish":
 	default:
 		return nil, rejected("Неизвестный запрос.")
 	}
@@ -1229,6 +1239,8 @@ func (s *Service) operation(path string, body any) (any, error) {
 		return s.saveDomain(body)
 	case "/plan":
 		return s.startPlan(body)
+	case "/publish":
+		return s.startPublish(body)
 	default:
 		return s.startInstall(body)
 	}
@@ -1764,4 +1776,71 @@ func asList(value any) ([]any, bool) {
 func asString(value any) (string, bool) {
 	text, ok := value.(string)
 	return text, ok
+}
+
+// startPublish — ветка /publish: публикация порта хоста для установленного
+// приложения из publishable без порта (id + port 1024..65535).
+func (s *Service) startPublish(body any) (any, error) {
+	obj, ok := asObj(body)
+	if !ok {
+		return nil, errPy("publish: тело не объект")
+	}
+	idVal, err := need(obj, "id")
+	if err != nil {
+		return nil, err
+	}
+	portVal, err := need(obj, "port")
+	if err != nil {
+		return nil, err
+	}
+	return s.publish(idVal, portVal)
+}
+
+// publish — порт хоста для приложения из publishable: приложение установлено и
+// без порта, порт свободен (bindPort), затем root-хелпер publishHelper
+// (дописывает ports в compose-файл homeapp и пересоздаёт контейнер).
+func (s *Service) publish(idVal, portVal any) (any, error) {
+	name, isStr := asString(idVal)
+	if !isStr {
+		return nil, rejected("Приложение не найдено.")
+	}
+	if _, ok := publishable[name]; !ok {
+		return nil, rejected("Для приложения нельзя опубликовать порт.")
+	}
+	port, ok := jsonIntOnly(portVal)
+	if !ok || port < 1024 || port > 65535 {
+		return nil, rejected("Укажите порт от 1024 до 65535.")
+	}
+	installedApps, err := s.installed(nil)
+	if err != nil {
+		return nil, err
+	}
+	app, ok := installedApps[name]
+	if !ok {
+		return nil, rejected("Приложение не установлено.")
+	}
+	if app.Port != 0 {
+		return nil, rejected("Порт уже опубликован.")
+	}
+	if err := s.bindPort(port); err != nil {
+		return nil, rejected(fmt.Sprintf("Порт %d занят. Выберите другой.", port))
+	}
+	exit, stdout, stderr := s.invoke(publishTimeout, sudoCLI, "-n", publishHelper, name, strconv.Itoa(port))
+	if exit != 0 {
+		detail := strings.TrimSpace(stderr)
+		if detail == "" {
+			detail = strings.TrimSpace(stdout)
+		}
+		if runes := []rune(detail); len(runes) > 240 {
+			detail = string(runes[:240])
+		}
+		if detail == "" {
+			detail = "Не удалось опубликовать порт на сервере."
+		}
+		return nil, rejected(detail)
+	}
+	out := newObj()
+	out.set("id", name)
+	out.set("port", port)
+	return out, nil
 }

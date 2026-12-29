@@ -45,6 +45,7 @@ func NewAPI(cfg Config) (http.Handler, error) {
 	mux.HandleFunc("POST /lab/catalog/plan", a.route(true, a.catalogPlan))
 	mux.HandleFunc("POST /lab/catalog/install", a.route(true, a.catalogInstall))
 	mux.HandleFunc("POST /lab/catalog/domain", a.route(true, a.catalogDomain))
+	mux.HandleFunc("POST /lab/catalog/publish", a.route(true, a.catalogPublish))
 	mux.HandleFunc("GET /lab/hermes/status", a.route(false, a.labHermesStatus))
 	mux.HandleFunc("GET /lab/hermes/logs", a.route(false, a.labHermesLogs))
 	mux.HandleFunc("POST /lab/hermes/{action}", a.route(true, a.labHermesAction))

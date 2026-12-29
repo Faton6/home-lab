@@ -13,6 +13,7 @@ REQUESTS = {
     "state": dict(path="/lab/catalog", permission="full", cacheSeconds=0),
     "plan": action("plan", "id port inputs"),
     "install": action("install", "id port revision", "Загрузить образы и запустить приложение на указанном порту в домашней сети?", confirm=True),
+    "publish": action("publish", "id port", "Опубликовать порт хоста и пересоздать контейнер?"),
     "draft": action("domain", "id port dns", "Сохранить имя как черновик и скрыть внешнюю ссылку?", active=False),
     "activate": action("domain", "id port dns", "Вы уже задали IP, порт и DNS в KeenDNS и проверили вход в приложение?", active=True),
 }
@@ -75,7 +76,13 @@ TEMPLATE = """
                   <ActionButton requestId="install" color="teal" params={{id:a.id,port:data.state.plan.port,revision:data.state.plan.revision}}>Установить {a.name}</ActionButton>
                 </Stack> : null}
               </Stack> : null}
-              {a.mode==="installed" && !a.port ? <Text size="sm" c="orange">Нет опубликованного порта в домашней сети. Проверьте запуск и привязку порта.</Text> : null}
+              {a.mode==="installed" && !a.port ? <Stack gap="xs">
+                <Text size="sm" c="orange">Нет опубликованного порта в домашней сети. Укажите порт хоста — контейнер будет пересоздан с публикацией порта.</Text>
+                <Group gap="xs" align="flex-end">
+                  <NumberInput size="sm" w={145} label="Порт хоста" bind="publishPort" resetKey={a.id} min={1024} max={65535} defaultValue={a.default} />
+                  <ActionButton requestId="publish" variant="light" errorMessage="Проверьте порт и доступность Docker" params={{id:a.id,port:inputs.publishPort ?? a.default}}>Опубликовать порт</ActionButton>
+                </Group>
+              </Stack> : null}
             </Stack>
           </Paper>
           {a.mode!=="manual" ? <Paper withBorder p="sm" radius="md">

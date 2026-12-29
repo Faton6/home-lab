@@ -203,6 +203,34 @@ func (a *api) catalogInstall(w http.ResponseWriter, r *http.Request) *httpErr {
 	return nil
 }
 
+// catalogPublish — Publish(App): id + port 1024..65535 (Strict).
+type catalogPublish struct {
+	ID   string `json:"id"`
+	Port int64  `json:"port"`
+}
+
+// catalogPublish — POST /lab/catalog/publish: опубликовать порт хоста для
+// установленного приложения без порта (каталог вызывает root-хелпер).
+func (a *api) catalogPublish(w http.ResponseWriter, r *http.Request) *httpErr {
+	obj, e := readBodyObject(r)
+	if e != nil {
+		return e
+	}
+	if !obj.only("id", "port") {
+		return invalidRequest()
+	}
+	plan, ok := parseCatalogPlan(obj)
+	if !ok {
+		return invalidRequest()
+	}
+	data, _, e := a.catalogCall("publish", catalogPublish{ID: plan.ID, Port: plan.Port})
+	if e != nil {
+		return e
+	}
+	jsonx.Write(w, http.StatusOK, "", data)
+	return nil
+}
+
 // catalogDomain — POST /lab/catalog/domain.
 func (a *api) catalogDomain(w http.ResponseWriter, r *http.Request) *httpErr {
 	obj, e := readBodyObject(r)

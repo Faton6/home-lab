@@ -15,7 +15,9 @@ ExecStart=/opt/home-catalog/catalog
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
-NoNewPrivileges=yes
+# Публикация порта (publish-port.sh через sudo -n): хелпер правит compose-файл
+# homeapp; NoNewPrivileges снят, sudoers разрешает homecatalog один скрипт.
+ReadWritePaths=/media/debian/service_disk/homeapp
 UMask=0077
 Restart=on-failure
 RestartSec=5

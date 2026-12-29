@@ -60,6 +60,10 @@ type fakeRun struct {
 	installErr  string
 	installExit int
 
+	sudoOut  string
+	sudoErr  string
+	sudoExit int
+
 	calls      [][]string
 	timeouts   []time.Duration
 	unexpected []string
@@ -87,6 +91,8 @@ func (f *fakeRun) Run(_ context.Context, timeout time.Duration, name string, arg
 		return f.ssExit, f.ssOut, ""
 	case strings.HasSuffix(name, "/docker"):
 		return f.dockerExit, f.dockerOut, ""
+	case strings.HasSuffix(name, "/sudo"):
+		return f.sudoExit, f.sudoOut, f.sudoErr
 	}
 	if len(args) > 0 {
 		switch args[0] {

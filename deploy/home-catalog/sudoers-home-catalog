@@ -1,0 +1,4 @@
+# Публикация порта хоста для compose-приложения homeapp (скрипт сам
+# валидирует аргументы: только navidrome, порт 1024..65535, путь и docker).
+# Ставить как /etc/sudoers.d/home-catalog (0440, root:root).
+homecatalog ALL=(root) NOPASSWD: /opt/home-catalog/publish-port.sh

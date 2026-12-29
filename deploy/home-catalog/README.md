@@ -18,3 +18,18 @@
 * Привязка к конкретной сети задана в `internal/catalog` (константы `lanIP`/`zone`, списки `initial` и `externalNames`). Исходные адреса Homarr, Immich, Nextcloud и Контура взяты из инвентаризации проекта. OmniRoute отображается по выделенному порту 20128, его домен изначально черновой. Доска не читает и не меняет конфигурацию роутера.
 * Вручную устанавливаются приложения с обязательными параметрами, нестандартными сетевыми правами и из списка SPECIAL. Приложения со стандартной установкой используют фиксированные команды с идентификатором из встроенного каталога. Для диагностики от имени `homecatalog` с тем же HOME и доступом Docker используйте `/opt/home-catalog/self-host status --json` или `/opt/home-catalog/self-host debug <id>`. Не публикуйте вывод диагностики.
 * Автотесты каталога запускаются командой `go test ./...` из корня репозитория (пакеты `internal/catalog`, `cmd/home-catalog`; тесты API — `internal/homeapp`).
+
+## Порт хоста для установленного приложения (Navidrome)
+
+Если приложение установлено, но его порт не опубликован в LAN (например, `navidrome` в compose
+homeapp: только `expose: "4533"`), виджет «Приложения · self-host» показывает поле «Порт хоста» и
+кнопку «Опубликовать порт» (`POST /lab/catalog/publish {id, port}` → каталог → `sudo -n
+/opt/home-catalog/publish-port.sh <id> <port>` → хелпер дописывает в блок службы compose-файла
+`/media/debian/service_disk/homeapp/docker-compose.yml` `ports: "192.168.1.100:<port>:<внутр.>"`
+(бэкап — `/var/lib/self-host/compose-backup-*.yml`) и пересоздаёт контейнер; затем обычный
+KeenDNS-поток: черновик → правило на роутере → «Настроено в KeenDNS»).
+
+Список приложений — `publishable` в `internal/catalog` (сейчас только `navidrome` → 4533).
+Права: `/etc/sudoers.d/home-catalog` (0440), юнит `home-catalog.service` —
+`ReadWritePaths=/media/debian/service_disk/homeapp` и **без** `NoNewPrivileges` (иначе `sudo`
+не поднимает права). Проверка вручную: `sudo -n /opt/home-catalog/publish-port.sh navidrome 4533`.
