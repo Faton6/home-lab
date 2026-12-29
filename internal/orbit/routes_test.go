@@ -129,8 +129,8 @@ func TestScopeAndRuleOrder(t *testing.T) {
 		t.Fatalf("default.outboundTag = %v, ожидалось direct", def["outboundTag"])
 	}
 	if !equalStrings(toStrings(dnsRule["inboundTag"]), []string{"tunIn"}) || dnsRule["network"] != "tcp,udp" ||
-		dnsRule["port"] != "53" || dnsRule["outboundTag"] != "via-0-0" {
-		t.Fatalf("dns-правило = %v, ожидалось tunIn/tcp,udp/53 -> via-0-0", dnsRule)
+		dnsRule["port"] != "53" || dnsRule["outboundTag"] != "dns-split" {
+		t.Fatalf("dns-правило = %v, ожидалось tunIn/tcp,udp/53 -> dns-split", dnsRule)
 	}
 	sites, ips := orbit.RouteTargets(nil, nil, groups)
 	if len(sites) != 0 || len(ips) != 0 {
@@ -159,8 +159,8 @@ func TestTunDNSRule(t *testing.T) {
 	if !equalStrings(toStrings(dnsRule["inboundTag"]), []string{"tunIn"}) {
 		t.Fatalf("dns.inboundTag = %v, ожидалось [tunIn]", dnsRule["inboundTag"])
 	}
-	if dnsRule["port"] != "53" || dnsRule["network"] != "tcp,udp" || dnsRule["outboundTag"] != "via-0-0" {
-		t.Fatalf("dns-правило = %v, ожидалось port 53 tcp,udp -> via-0-0", dnsRule)
+	if dnsRule["port"] != "53" || dnsRule["network"] != "tcp,udp" || dnsRule["outboundTag"] != "dns-split" {
+		t.Fatalf("dns-правило = %v, ожидалось port 53 tcp,udp -> dns-split", dnsRule)
 	}
 	if _, has := dnsRule["balancerTag"]; has {
 		t.Fatalf("dns-правило не должно зависеть от balancer/observatory: %v", dnsRule)
@@ -168,14 +168,38 @@ func TestTunDNSRule(t *testing.T) {
 	if def := rules[1].(map[string]any); def["outboundTag"] != "direct" {
 		t.Fatalf("последнее правило = %v, ожидалось direct", def)
 	}
-	found := false
+	var via, dnsOut map[string]any
 	for _, raw := range profile["outbounds"].([]any) {
-		if out := raw.(map[string]any); out["tag"] == "via-0-0" {
-			found = true
+		out := raw.(map[string]any)
+		switch out["tag"] {
+		case "via-0-0":
+			via = out
+		case "dns-split":
+			dnsOut = out
 		}
 	}
-	if !found {
-		t.Fatal("в профиле нет outbound via-0-0, на который ссылается dns-правило")
+	if via == nil {
+		t.Fatal("в профиле нет outbound via-0-0 (dialerProxy для dns-split)")
+	}
+	if dnsOut == nil || dnsOut["protocol"] != "dns" {
+		t.Fatalf("в профиле нет outbound dns-split: %v", dnsOut)
+	}
+	settings, _ := dnsOut["settings"].(map[string]any)
+	dnsRules, _ := settings["rules"].([]any)
+	if len(dnsRules) != 2 {
+		t.Fatalf("dns-split rules = %v, ожидалось 2 правила (return AAAA, direct)", settings["rules"])
+	}
+	first := dnsRules[0].(map[string]any)
+	if first["action"] != "return" || first["qType"] != "28" || first["rCode"] != 0 {
+		t.Fatalf("правило AAAA = %v, ожидалось return qType 28 rCode 0", first)
+	}
+	if second := dnsRules[1].(map[string]any); second["action"] != "direct" {
+		t.Fatalf("второе правило dns-split = %v, ожидалось direct", second)
+	}
+	ss, _ := dnsOut["streamSettings"].(map[string]any)
+	sockopt, _ := ss["sockopt"].(map[string]any)
+	if sockopt["dialerProxy"] != "via-0-0" {
+		t.Fatalf("dialerProxy dns-split = %v, ожидалось via-0-0", sockopt["dialerProxy"])
 	}
 }
 
@@ -204,6 +228,11 @@ func TestBuildFull(t *testing.T) {
 	}
 	if _, has := all["outboundTag"]; has {
 		t.Fatalf("правило «всё» не должно ссылаться на outboundTag: %v", all)
+	}
+	for _, raw := range profile["outbounds"].([]any) {
+		if out := raw.(map[string]any); out["tag"] == "dns-split" {
+			t.Fatalf("в «Всё» не должно быть dns-split: %v", out)
+		}
 	}
 	mobile := orbit.BuildFull(orbit.Node{StreamSettings: map[string]any{}}, nil, true, nil)
 	if mobile["remarks"] != "Мобильный · Всё" {

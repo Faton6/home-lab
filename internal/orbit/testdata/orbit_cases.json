@@ -6030,6 +6030,30 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6042,7 +6066,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -6147,6 +6171,30 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6159,7 +6207,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -6234,6 +6282,30 @@
      {
       "streamSettings": {},
       "tag": "via-0-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6246,7 +6318,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -6361,6 +6433,30 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6404,7 +6500,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -6513,6 +6609,30 @@
        }
       },
       "tag": "via-0-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6554,7 +6674,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -6802,6 +6922,30 @@
        }
       },
       "tag": "via-7-1"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -6849,7 +6993,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -7133,6 +7277,30 @@
        }
       },
       "tag": "via-7-1"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -7180,7 +7348,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -7507,6 +7675,30 @@
        }
       },
       "tag": "via-9-1"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -7549,7 +7741,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -7890,6 +8082,30 @@
        }
       },
       "tag": "via-3-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -7923,7 +8139,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -8146,6 +8362,30 @@
        }
       },
       "tag": "via-5-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -8192,7 +8432,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -8388,6 +8628,30 @@
        }
       },
       "tag": "via-3-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -8407,7 +8671,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -8612,6 +8876,30 @@
        }
       },
       "tag": "via-4-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -8658,7 +8946,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -8786,6 +9074,30 @@
       "settings": {
        "inboundTag": "next-1"
       }
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -8805,7 +9117,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -9001,6 +9313,30 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -9020,7 +9356,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -9218,6 +9554,30 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -9264,7 +9624,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",
@@ -9473,6 +9833,30 @@
        }
       },
       "tag": "via-2-0"
+     },
+     {
+      "tag": "dns-split",
+      "protocol": "dns",
+      "settings": {
+       "rewriteNetwork": "udp",
+       "rewriteAddress": "8.8.8.8",
+       "rewritePort": 53,
+       "rules": [
+        {
+         "action": "return",
+         "qType": "28",
+         "rCode": 0
+        },
+        {
+         "action": "direct"
+        }
+       ]
+      },
+      "streamSettings": {
+       "sockopt": {
+        "dialerProxy": "via-0-0"
+       }
+      }
      }
     ],
     "routing": {
@@ -9492,7 +9876,7 @@
        ],
        "network": "tcp,udp",
        "port": "53",
-       "outboundTag": "via-0-0"
+       "outboundTag": "dns-split"
       },
       {
        "type": "field",

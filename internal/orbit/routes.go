@@ -494,18 +494,35 @@ func buildProfile(exit Node, pools []Pool, sites, ips []string, mobile bool, wsE
 	if len(ips) > 0 {
 		rules = append(rules, map[string]any{"type": "field", "ip": ips, "balancerTag": tags[0]})
 	}
-	// DNS из TUN-инбаунда OneXray (tunIn) — через выходной узел via-0-0.
-	// Своего DNS-блока в профиле нет, и без этого правила OneXray в
-	// provider-режиме подставляет свой: tunIn:53 -> app-remna-dns с
-	// dialerProxy на app-vpn-dns-direct (freedom), то есть DNS уходит
-	// напрямую на tcp://8.8.8.8, его режет autoSystemWfpBlockLeak — и
-	// резолвинг умирает целиком («сеть пропадает»). Правило с inboundTag
-	// tunIn и port 53 отключает подстановку (VpnConfigAdapter.hasDnsRule) и
-	// ведёт DNS по VPN-цепочке; outboundTag вместо balancerTag — чтобы DNS
-	// не зависел от observatory/leastPing в первые секунды после запуска.
+	// DNS из TUN-инбаунда OneXray (tunIn:53): в «Сервисах» — в dns-outbound
+	// dns-split. AAAA-запросы (qType 28) сразу получают пустой NOERROR: иначе
+	// клиент идёт в IPv6 напрямую, а в TUN-режиме OneXray маршрут ::/0 ведёт в
+	// туннель, TCP-connect локально «успешен» и прямой dial в IPv6 на хосте без
+	// IPv6-аплинка висит — сайты с AAAA «не открываются». Остальные запросы
+	// dns-split пересылает на 8.8.8.8:53 через via-0-0 (dialerProxy), как раньше
+	// правило tunIn:53 -> via-0-0. В «Всё» IPv6 и так идёт через выход — там
+	// правило tunIn:53 -> via-0-0. В обоих случаях правило с inboundTag tunIn и
+	// port 53 отключает подстановку OneXray своего app-remna-dns
+	// (VpnConfigAdapter.hasDnsRule), который уводит DNS напрямую и умирает
+	// из-за autoSystemWfpBlockLeak.
+	dnsTag := "via-0-0"
+	if !full {
+		out = append(out, map[string]any{
+			"tag": "dns-split", "protocol": "dns",
+			"settings": map[string]any{
+				"rewriteNetwork": "udp", "rewriteAddress": "8.8.8.8", "rewritePort": 53,
+				"rules": []any{
+					map[string]any{"action": "return", "qType": "28", "rCode": 0},
+					map[string]any{"action": "direct"},
+				},
+			},
+			"streamSettings": map[string]any{"sockopt": map[string]any{"dialerProxy": "via-0-0"}},
+		})
+		dnsTag = "dns-split"
+	}
 	rules = append(rules, map[string]any{
 		"type": "field", "inboundTag": []string{"tunIn"},
-		"network": "tcp,udp", "port": "53", "outboundTag": "via-0-0",
+		"network": "tcp,udp", "port": "53", "outboundTag": dnsTag,
 	})
 	if full {
 		// «Всё»: весь трафик — через VPN; fallback у balancer via-0- ведёт
