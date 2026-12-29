@@ -30,7 +30,7 @@ KeenDNS. [Как устроены каталог и доступ](deploy/home-ca
 | Контур (Studio) | `home_service-studio-1` (build: `hub/Dockerfile`) | 8787 | Студия: публикации, подборки Immich, `viblearn` |
 | Studio vision (опц.) | `studio-vision` (Ollama) | — | Локальные подписи к изображениям (профиль `vision`) |
 | Immich | `immich_server`, `immich_machine_learning`, `immich_postgres`, `immich_redis` | 5083 (web), 3003 (ML) | Хранилище фото и видео |
-| Nextcloud | `nextcloud` + `nextcloud_db` (MariaDB) | 8080 | Облачное хранилище документов |
+| Nextcloud | `nextcloud` + `nextcloud_db` (MariaDB) | 8081 | Облачное хранилище документов |
 | Collabora | `collabora` | 8090 | Онлайн-редактор офисных документов для Nextcloud |
 | Orbit | `orbit.service` (systemd, `/opt/orbit/orbit`) | 8765 | Подписки VLESS: выдача, ротация, провайдеры, расход |
 | lab-bridge | `lab-bridge.service` (systemd, `/opt/lab-bridge/lab-bridge`) | 8790 (внутри `172.30.0.0/24`) | Управление службами, логи, WoL машины ИИ |
@@ -96,7 +96,7 @@ docker compose -f docker-compose.yml up -d
 sh studio.sh https://studio.example.org
 ```
 
-Доступ к сервисам: Immich — `http://<host>:5083`, Nextcloud — `http://<host>:8080`,
+Доступ к сервисам: Immich — `http://<host>:5083`, Nextcloud — `http://<host>:8081`,
 Collabora — `http://<host>:8090`, Контур — `http://<host>:8787`.
 
 Новый слой (Homarr, homeapp, Orbit, lab-bridge, home-catalog) разворачивается по README из `deploy/`:

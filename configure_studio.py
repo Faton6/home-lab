@@ -41,7 +41,7 @@ def configure(path, origin, ask=input, manager=False):
                 if ask("Сохранённый в панели ключ Hermes будет отправляться на этот адрес. Подтвердите словом да: ").strip()!="да":
                     raise ValueError("Cancelled")
             set_value(key,url)
-    set_value("CLOUD_LINK","http://localhost:8080",["http://localhost:8081"])
+    set_value("CLOUD_LINK","http://localhost:8081",["http://localhost:8080"])
     set_value("IMMICH_LINK","http://localhost:5083",["http://localhost:2283"])
     with tempfile.NamedTemporaryFile(mode="w",dir=path.parent,delete=False) as out:
         out.write("\n".join(lines)+"\n")
