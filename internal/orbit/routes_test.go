@@ -91,14 +91,13 @@ func TestScopeAndRuleOrder(t *testing.T) {
 		t.Fatalf("profile[routing] не map: %T", profile["routing"])
 	}
 	rules, ok := routing["rules"].([]any)
-	if !ok || len(rules) != 5 {
-		t.Fatalf("ожидалось 5 правил (site, network, dns, ipv6-block, default), получено %d: %v", len(rules), routing["rules"])
+	if !ok || len(rules) != 4 {
+		t.Fatalf("ожидалось 4 правила (site, network, dns, default), получено %d: %v", len(rules), routing["rules"])
 	}
 	site := rules[0].(map[string]any)
 	network := rules[1].(map[string]any)
 	dnsRule := rules[2].(map[string]any)
-	v6 := rules[3].(map[string]any)
-	def := rules[4].(map[string]any)
+	def := rules[3].(map[string]any)
 
 	wantSites := []string{"geosite:youtube", "geosite:telegram", "domain:example.org"}
 	if gotSites := toStrings(site["domain"]); !equalStrings(gotSites, wantSites) {
@@ -133,9 +132,6 @@ func TestScopeAndRuleOrder(t *testing.T) {
 		dnsRule["port"] != "53" || dnsRule["outboundTag"] != "via-0-0" {
 		t.Fatalf("dns-правило = %v, ожидалось tunIn/tcp,udp/53 -> via-0-0", dnsRule)
 	}
-	if !equalStrings(toStrings(v6["ip"]), []string{"::/0"}) || v6["outboundTag"] != "block-ipv6" {
-		t.Fatalf("ipv6-правило = %v, ожидалось ip [::/0] -> block-ipv6", v6)
-	}
 	sites, ips := orbit.RouteTargets(nil, nil, groups)
 	if len(sites) != 0 || len(ips) != 0 {
 		t.Fatalf("RouteTargets(nil, nil, groups) = %v, %v, ожидалось пусто", sites, ips)
@@ -154,8 +150,8 @@ func TestTunDNSRule(t *testing.T) {
 		t.Fatalf("profile[routing] не map: %T", profile["routing"])
 	}
 	rules, ok := routing["rules"].([]any)
-	if !ok || len(rules) != 3 {
-		t.Fatalf("ожидалось 3 правила (dns, ipv6-block, default), получено %d: %v", len(rules), routing["rules"])
+	if !ok || len(rules) != 2 {
+		t.Fatalf("ожидалось 2 правила (dns, default), получено %d: %v", len(rules), routing["rules"])
 	}
 	dnsRule := rules[0].(map[string]any)
 	// OneXray VpnConfigAdapter.hasDnsRule: '${rule.port}' == '53' и inboundTag
@@ -169,11 +165,7 @@ func TestTunDNSRule(t *testing.T) {
 	if _, has := dnsRule["balancerTag"]; has {
 		t.Fatalf("dns-правило не должно зависеть от balancer/observatory: %v", dnsRule)
 	}
-	if block := rules[1].(map[string]any); !equalStrings(toStrings(block["ip"]), []string{"::/0"}) ||
-		block["outboundTag"] != "block-ipv6" {
-		t.Fatalf("ipv6-правило = %v, ожидалось ip [::/0] -> block-ipv6", block)
-	}
-	if def := rules[2].(map[string]any); def["outboundTag"] != "direct" {
+	if def := rules[1].(map[string]any); def["outboundTag"] != "direct" {
 		t.Fatalf("последнее правило = %v, ожидалось direct", def)
 	}
 	found := false
@@ -216,37 +208,6 @@ func TestBuildFull(t *testing.T) {
 	mobile := orbit.BuildFull(orbit.Node{StreamSettings: map[string]any{}}, nil, true, nil)
 	if mobile["remarks"] != "Мобильный · Всё" {
 		t.Fatalf("мобильный remarks = %v, ожидалось «Мобильный · Всё»", mobile["remarks"])
-	}
-}
-
-// TestSplitIPv6Block — в «Сервисах» IPv6 вне списка закрывается blackhole
-// (иначе в TUN OneXray без IPv6-аплинка соединения висят до таймаута), а в
-// «Всё» такого правила нет: там весь трафик идёт в balancer via-0-.
-func TestSplitIPv6Block(t *testing.T) {
-	split := orbit.Build(orbit.Node{StreamSettings: map[string]any{}}, nil, nil, nil, false, nil, nil)
-	var block *map[string]any
-	for _, raw := range split["outbounds"].([]any) {
-		if out := raw.(map[string]any); out["tag"] == "block-ipv6" {
-			o := out
-			block = &o
-		}
-	}
-	if block == nil {
-		t.Fatal("в «Сервисах» нет outbound block-ipv6")
-	}
-	if (*block)["protocol"] != "blackhole" {
-		t.Fatalf("block-ipv6.protocol = %v, ожидалось blackhole", (*block)["protocol"])
-	}
-	full := orbit.BuildFull(orbit.Node{StreamSettings: map[string]any{}}, nil, false, nil)
-	for _, raw := range full["outbounds"].([]any) {
-		if out := raw.(map[string]any); out["tag"] == "block-ipv6" {
-			t.Fatalf("в «Всё» не должно быть block-ipv6: %v", out)
-		}
-	}
-	for _, raw := range full["routing"].(map[string]any)["rules"].([]any) {
-		if rule := raw.(map[string]any); rule["outboundTag"] == "block-ipv6" {
-			t.Fatalf("в «Всё» не должно быть ipv6-правила: %v", rule)
-		}
 	}
 }
 
