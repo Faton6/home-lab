@@ -1,13 +1,12 @@
-"""Orbit admin на доске Homarr «orbit»: штатный iframe-виджет -> панель orbit-ui (7577).
+"""Orbit admin в Homarr на доске «home»: штатный iframe-виджет -> панель orbit-ui (7577).
 
-Нативный Custom Widget v2 «Orbit · Управление» убран: в рантайме виджетов
-Homarr выпадающий список Mantine Select прозрачен (withinPortal=false, фон
-не задан) и не выбирает значение — в «Новый пользователь» нельзя выбрать
-профиль. Управление Orbit теперь — обычный iframe-виджет Homarr (штатный
-код, переживает обновления Homarr) на панель подкоманды orbit-ui
-(http://192.168.1.100:7577); ей нужен allow-modals (<dialog>.showModal()).
-Скрипт идемпотентен: убирает с доски orbit customApi-виджеты и гарантирует
-iframe на 7577 (Base 12x8, Mobile 3x8).
+Нативный Custom Widget v2 «Orbit · Управление» убран (его Mantine Select в
+рантайме виджетов Homarr прозрачен и не выбирает значение), отдельная доска
+orbit упразднена. Управление Orbit — обычный iframe-виджет Homarr на панель
+подкоманды orbit-ui (http://192.168.1.100:7577); ей нужен allow-modals
+(<dialog>.showModal()). Скрипт идемпотентен: ставит iframe на home (если его
+нет — в конец доски, Base 12x8, Mobile 3x8), убирает осиротевшие customApi-
+элементы (их определение удалено) и определение «Orbit · Управление».
 """
 
 import sys
@@ -15,6 +14,7 @@ import sys
 sys.path.insert(0, "/tmp/homarr_tools")
 import homarr_widgets as hw  # noqa: E402
 
+BOARD = "home"
 FRAME = "http://192.168.1.100:7577"
 OPTIONS = {
     "embedUrl": FRAME,
@@ -38,19 +38,23 @@ def rpc(name, payload=None, write=False):
     return result[0]["result"]["data"]["json"]
 
 
-board = rpc("board.getBoardByName", {"name": "orbit"})
-print("items:", [(i["id"], i["kind"]) for i in board["items"]])
+defs = {w["id"]: w["name"] for w in hw.unwrap(hw.call("customWidget.list")[1])}
+board = rpc("board.getBoardByName", {"name": BOARD})
 for item in list(board["items"]):
-    if item["kind"] == "customApi":
+    if item["kind"] == "customApi" and (item.get("options") or {}).get("definitionId") not in defs:
         rpc("board.deleteItem", {"boardId": board["id"], "itemId": item["id"]}, True)
-        print("deleted widget item:", item["id"])
+        print("deleted orphan item:", item["id"])
+for wid, name in list(defs.items()):
+    if name == "Orbit · Управление":
+        rpc("customWidget.delete", {"id": wid}, True)
+        print("deleted definition:", wid)
 
-board = rpc("board.getBoardByName", {"name": "orbit"})
+board = rpc("board.getBoardByName", {"name": BOARD})
 existing = next(
     (i for i in board["items"] if i["kind"] == "iframe" and (i.get("options") or {}).get("embedUrl") == FRAME), None
 )
 if existing:
-    print("iframe exists:", existing["id"])
+    print("iframe exists on", BOARD, ":", existing["id"])
     raise SystemExit(0)
 
 item_id = rpc(
@@ -60,11 +64,14 @@ item_id = rpc(
     True,
 )["itemId"]
 print("added iframe:", item_id)
-board = rpc("board.getBoardByName", {"name": "orbit"})
+board = rpc("board.getBoardByName", {"name": BOARD})
 for layout in board["layouts"]:
     cols = layout["columnCount"]
+    rows = [next(a for a in i["layouts"] if a["layoutId"] == layout["id"]) for i in board["items"] if i["id"] != item_id]
+    bottom = max([r["yOffset"] + r["height"] for r in rows] or [0])
     rpc("board.updateItemLayout", {"boardId": board["id"], "itemId": item_id, "layoutId": layout["id"],
-                                   "xOffset": 0, "yOffset": 0, "width": cols, "height": 8}, True)
-    print("layout", layout["name"], cols)
-final = rpc("board.getBoardByName", {"name": "orbit"})
-print("orbit board items:", [(i["kind"], (i.get("options") or {}).get("embedUrl")) for i in final["items"]])
+                                   "xOffset": 0, "yOffset": bottom, "width": cols, "height": 8}, True)
+    print("layout", layout["name"], cols, "y", bottom)
+final = rpc("board.getBoardByName", {"name": BOARD})
+print(BOARD, "iframes:", [(i["id"], i["options"].get("embedUrl"), i["options"].get("allowModals"))
+                          for i in final["items"] if i["kind"] == "iframe"])

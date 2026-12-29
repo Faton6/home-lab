@@ -294,12 +294,19 @@ ids.append(
     )
 )
 ids.append(placed("immich-serverStats")["id"])
-chat = placed("iframe")
-assert chat and chat["options"].get("embedUrl") == "http://192.168.1.100:7576"
-ids.append(chat["id"])
+def iframe(url):
+    found = [i for i in home()["items"] if i["kind"] == "iframe" and i["options"].get("embedUrl") == url]
+    assert len(found) == 1, f"iframe {url}: expected 1, got {len(found)}"
+    return found[0]
+
+
+chat = iframe("http://192.168.1.100:7576")
+orbit = iframe("http://192.168.1.100:7577")
+assert orbit["options"].get("allowModals") is True
+ids.extend([chat["id"], orbit["id"]])
 b = home()
 item_ids = {i["id"] for i in b["items"]}
-assert set(ids) <= item_ids and len(ids) == 13, "managed widgets changed"
+assert set(ids) <= item_ids and len(ids) == 14, "managed widgets changed"
 extras = [i for i in b["items"] if i["id"] not in set(ids)]
 assert all(i["kind"] in ("immich-serverStats", "customApi", "calendar", "iframe", "immich-albumCarousel", "mediaServer") for i in b["items"])
 print("managed items:", len(ids), "owner extras:", [i["kind"] for i in extras])
