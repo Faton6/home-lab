@@ -11,7 +11,7 @@ def action(path, params, confirmation=None, **fixed):
 
 REQUESTS = {
     "state": dict(path="/lab/catalog", permission="full", cacheSeconds=0),
-    "plan": action("plan", "id port"),
+    "plan": action("plan", "id port inputs"),
     "install": action("install", "id port revision", "Загрузить образы и запустить приложение на указанном порту в домашней сети?", confirm=True),
     "draft": action("domain", "id port dns", "Сохранить имя как черновик и скрыть внешнюю ссылку?", active=False),
     "activate": action("domain", "id port dns", "Вы уже задали IP, порт и DNS в KeenDNS и проверили вход в приложение?", active=True),
@@ -56,12 +56,17 @@ TEMPLATE = """
                 {a.docs ? <Anchor size="sm" href={a.docs} target="_blank">Документация ↗</Anchor> : null}
               </Group>
               {a.description ? <Text size="sm">{a.description}</Text> : null}
+              {(a.inputs ?? []).length > 0 ? <Stack gap={2}>
+                <Text size="xs" fw={600}>Параметры приложения</Text>
+                {(a.inputs ?? []).map(i => <Text key={i.key} size="xs" c={i.required ? "orange" : "dimmed"}>{i.key}{i.required ? " *" : ""} — {i.prompt}{i.private ? " · приватный: только на сервере (self-host install --set-file)" : ""}</Text>)}
+                <Textarea size="xs" bind="params" autosize minRows={2} label="Значения: key=value, по одному в строке" />
+              </Stack> : null}
               {a.mode==="manual" ? <Text size="sm" c="orange">Нужны дополнительные параметры, сетевые разрешения или отдельная настройка. Следуйте документации приложения.</Text> : null}
               {a.mode==="available" ? <Stack gap="xs">
                 <Text size="xs" c="dimmed" style={{overflowWrap:"anywhere"}}>{a.image}</Text>
                 <Group gap="xs" align="flex-end">
                   <NumberInput size="sm" w={145} label="Порт сервера" bind="port" resetKey={a.id} min={1024} max={65535} defaultValue={a.default} />
-                  <ActionButton requestId="plan" variant="light" errorMessage="Проверьте порт и доступность Docker" params={{id:a.id,port:inputs.port ?? a.default}}>Проверить</ActionButton>
+                  <ActionButton requestId="plan" variant="light" errorMessage="Проверьте порт и доступность Docker" params={{id:a.id,port:inputs.port ?? a.default,inputs:inputs.params ?? ""}}>Проверить</ActionButton>
                 </Group>
                 {a.busy && (inputs.port ?? a.default)===a.default ? <Text size="sm" c="orange">Порт занят. Выберите другой.</Text> : null}
                 {data.state.plan?.id===a.id && data.state.plan.port===(inputs.port ?? a.default) ? <Stack gap={6}>

@@ -357,7 +357,7 @@ func TestDNSDraftAndStaleBinding(t *testing.T) {
 	// Файл состояния: INITIAL в порядке catalog.py + immich на своей позиции.
 	wantFile := `{"homarr":{"dns":"kesha.kesha6.netcraze.pro","port":7575,"active":true},` +
 		`"immich":{"dns":"photos.kesha6.netcraze.pro","port":5083,"active":false},` +
-		`"nextcloud":{"dns":"nextcloud.kesha6.netcraze.pro","port":8080,"active":true},` +
+		`"nextcloud":{"dns":"nextcloud.kesha6.netcraze.pro","port":8081,"active":true},` +
 		`"contur":{"dns":"contur.kesha6.netcraze.pro","port":8787,"active":true}}`
 	raw, err := os.ReadFile(filepath.Join(svc.home, "catalog-domains.json"))
 	if err != nil {
@@ -716,7 +716,7 @@ func TestInstallOnce(t *testing.T) {
 		port int
 	}
 	var spawns []spawn
-	svc.goInstall = func(name string, port int) { spawns = append(spawns, spawn{name, port}) }
+	svc.goInstall = func(name string, port int, inputs map[string]string) { spawns = append(spawns, spawn{name, port}) }
 	res, err := svc.operation("/install", installBody(p, nil))
 	if err != nil {
 		t.Fatalf("/install: %v", err)

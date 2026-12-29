@@ -83,7 +83,7 @@ var initial = []struct {
 }{
 	{"homarr", "kesha", 7575},
 	{"immich", "immich", 5083},
-	{"nextcloud", "nextcloud", 8080},
+	{"nextcloud", "nextcloud", 8081},
 	{"contur", "contur", 8787},
 }
 
@@ -138,27 +138,142 @@ type plan struct {
 	ID       string   `json:"id"`
 	Port     int      `json:"port"`
 	Warnings []string `json:"warnings"`
+
+	Inputs map[string]string `json:"-"` // параметры приложения (key=value) из /plan
 }
 
 // row — строка снимка /catalog (порядок ключей dict в snapshot()).
 type row struct {
-	ID          string `json:"id"`
-	Name        string `json:"name"`
-	Category    any    `json:"category"`
-	Image       any    `json:"image"`
-	Docs        any    `json:"docs"`
-	Description any    `json:"description"`
-	Mode        string `json:"mode"`
-	State       any    `json:"state"`
-	Port        int    `json:"port"`
-	Default     any    `json:"default"`
-	Busy        bool   `json:"busy"`
-	PortText    string `json:"portText"`
-	DNS         any    `json:"dns"`
-	URL         string `json:"url"`
-	Changed     bool   `json:"changed"`
+	ID          string       `json:"id"`
+	Name        string       `json:"name"`
+	Category    any          `json:"category"`
+	Image       any          `json:"image"`
+	Docs        any          `json:"docs"`
+	Description any          `json:"description"`
+	Mode        string       `json:"mode"`
+	State       any          `json:"state"`
+	Port        int          `json:"port"`
+	Default     any          `json:"default"`
+	Busy        bool         `json:"busy"`
+	PortText    string       `json:"portText"`
+	DNS         any          `json:"dns"`
+	URL         string       `json:"url"`
+	Changed     bool         `json:"changed"`
+	Inputs      []inputField `json:"inputs,omitempty"`
 
 	sortName string
+}
+
+// inputField — параметр приложения из каталога self-host (поле inputs).
+type inputField struct {
+	Key      string `json:"key"`
+	Prompt   string `json:"prompt"`
+	Help     string `json:"help"`
+	Required bool   `json:"required"`
+	Private  bool   `json:"private"`
+	Default  string `json:"default,omitempty"`
+}
+
+// appInputs — разбор item["inputs"]: список объектов каталога self-host.
+func appInputs(item *orderedObj) ([]inputField, error) {
+	raw, ok := item.get("inputs")
+	if !ok {
+		return nil, errKey("inputs")
+	}
+	list, ok := asList(raw)
+	if !ok {
+		// Python: итерация не-списка или field.get у не-словаря → ошибка 503.
+		return nil, errPy("inputs не список")
+	}
+	fields := make([]inputField, 0, len(list))
+	for _, entry := range list {
+		obj, ok := asObj(entry)
+		if !ok {
+			return nil, errPy("inputs: поле не объект")
+		}
+		keyVal, _ := obj.get("key")
+		key, _ := asString(keyVal)
+		if key == "" {
+			continue
+		}
+		promptVal, _ := obj.get("prompt")
+		prompt, _ := asString(promptVal)
+		helpVal, _ := obj.get("help")
+		help, _ := asString(helpVal)
+		defVal, _ := obj.get("default")
+		def, _ := asString(defVal)
+		reqVal, _ := obj.get("required")
+		privVal, _ := obj.get("private")
+		fields = append(fields, inputField{
+			Key: key, Prompt: prompt, Help: help,
+			Required: pyTruthy(reqVal), Private: pyTruthy(privVal), Default: def,
+		})
+	}
+	return fields, nil
+}
+
+// parseInputs — параметры приложения из textarea виджета: строки key=value.
+// Ключи сверяются с inputs приложения; приватные и обязательные без
+// значения — 409; пустой ввод → nil (если нет обязательных).
+func parseInputs(name string, item *orderedObj, raw string) (map[string]string, error) {
+	fields, err := appInputs(item)
+	if err != nil {
+		return nil, err
+	}
+	byKey := make(map[string]inputField, len(fields))
+	for _, f := range fields {
+		byKey[f.Key] = f
+	}
+	out := map[string]string{}
+	lines := 0
+	for _, line := range strings.Split(raw, "\n") {
+		line = strings.TrimSpace(strings.TrimSuffix(line, "\r"))
+		if line == "" {
+			continue
+		}
+		lines++
+		if lines > 32 {
+			return nil, rejected("Слишком много параметров: не больше 32 строк.")
+		}
+		key, value, found := strings.Cut(line, "=")
+		if !found {
+			return nil, rejected("Параметр должен быть в виде key=value: " + line)
+		}
+		key = strings.TrimSpace(key)
+		value = strings.TrimSpace(value)
+		field, ok := byKey[key]
+		if !ok {
+			return nil, rejected("Неизвестный параметр: " + key + ".")
+		}
+		if field.Private {
+			return nil, rejected("Параметр " + key + " приватный: задайте его на сервере через self-host install --set-file.")
+		}
+		if value == "" {
+			return nil, rejected("Укажите значение параметра " + key + ".")
+		}
+		if utf8.RuneCountInString(value) > 1024 {
+			return nil, rejected("Слишком длинное значение параметра " + key + ".")
+		}
+		if _, dup := out[key]; dup {
+			return nil, rejected("Параметр " + key + " указан дважды.")
+		}
+		out[key] = value
+	}
+	for _, f := range fields {
+		if f.Required && !f.Private {
+			if _, ok := out[f.Key]; !ok {
+				msg := "Укажите параметр: " + f.Key
+				if f.Prompt != "" {
+					msg += " — " + f.Prompt
+				}
+				return nil, rejected(msg + ".")
+			}
+		}
+	}
+	if len(out) == 0 {
+		return nil, nil
+	}
+	return out, nil
 }
 
 // choice — элемент choices: {"value": id, "label": name + " · " + category}.
@@ -196,9 +311,9 @@ type Service struct {
 	planOrder []uint64
 
 	// Тестовые швы (в проде — реальные вызовы).
-	bindPort  func(port int) error        // socket.bind(("0.0.0.0", port)) в examine
-	mono      func() time.Time            // time.monotonic()
-	goInstall func(name string, port int) // threading.Thread(target=install, daemon=True)
+	bindPort  func(port int) error                                  // socket.bind(("0.0.0.0", port)) в examine
+	mono      func() time.Time                                      // time.monotonic()
+	goInstall func(name string, port int, inputs map[string]string) // threading.Thread(target=install, daemon=True)
 }
 
 // New читает APPS (`self-host apps list --json`; ошибка → error, как падение
@@ -238,7 +353,7 @@ func New(cfg Config) (*Service, error) {
 		return nil, err
 	}
 	s.apps, s.appOrder = apps, order
-	s.goInstall = func(name string, port int) { go s.install(name, port) }
+	s.goInstall = func(name string, port int, inputs map[string]string) { go s.installInputs(name, port, inputs) }
 	return s, nil
 }
 
@@ -313,22 +428,14 @@ func (s *Service) manual(id string, item *orderedObj) (bool, error) {
 	if !pyTruthy(port) {
 		return true, nil
 	}
-	inputs, ok := item.get("inputs")
-	if !ok {
-		return false, errKey("inputs")
-	}
-	fields, ok := asList(inputs)
-	if !ok {
-		// Python: итерация не-списка или field.get у не-словаря → ошибка 503.
-		return false, errPy("inputs не список")
+	fields, err := appInputs(item)
+	if err != nil {
+		return false, err
 	}
 	for _, field := range fields {
-		obj, ok := asObj(field)
-		if !ok {
-			return false, errPy("inputs: поле не объект")
-		}
-		required, _ := obj.get("required")
-		if pyTruthy(required) {
+		// Обязательный приватный параметр с доски не задать: self-host doctor
+		// не принимает --set-file, а секрет нельзя передавать через --set.
+		if field.Required && field.Private {
 			return true, nil
 		}
 	}
@@ -769,6 +876,14 @@ func (s *Service) snapshot() (snapshotResponse, error) {
 			}
 			url = "https://" + dnsText
 		}
+		var inputs []inputField
+		if _, hasInputs := it.obj.get("inputs"); hasInputs {
+			parsed, err := appInputs(it.obj)
+			if err != nil {
+				return snapshotResponse{}, err
+			}
+			inputs = parsed
+		}
 		rows = append(rows, row{
 			ID:          it.id,
 			Name:        name,
@@ -785,6 +900,7 @@ func (s *Service) snapshot() (snapshotResponse, error) {
 			DNS:         dns,
 			URL:         url,
 			Changed:     pyTruthy(entryActive) && !active,
+			Inputs:      inputs,
 			sortName:    name,
 		})
 	}
@@ -891,6 +1007,12 @@ func (s *Service) record(name, state, message string) error {
 // options — options(name, port): --set name.port=N, только если порт
 // отличается от порта приложения в каталоге.
 func (s *Service) options(name string, port int) ([]string, error) {
+	return s.optionsInputs(name, port, nil)
+}
+
+// optionsInputs — как options(), плюс --set <id>.<key>=<value> для inputs в
+// порядке каталога (значения уже проверены parseInputs).
+func (s *Service) optionsInputs(name string, port int, inputs map[string]string) ([]string, error) {
 	item, ok := s.apps[name]
 	if !ok {
 		return nil, errKey(name)
@@ -899,16 +1021,33 @@ func (s *Service) options(name string, port int) ([]string, error) {
 	if !ok {
 		return nil, errKey("port")
 	}
-	if intEqualsAny(port, catalogPort) {
-		return nil, nil
+	args := []string{}
+	if !intEqualsAny(port, catalogPort) {
+		args = append(args, "--set", fmt.Sprintf("%s.port=%d", name, port))
 	}
-	return []string{"--set", fmt.Sprintf("%s.port=%d", name, port)}, nil
+	if len(inputs) > 0 {
+		fields, err := appInputs(item)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range fields {
+			if value, ok := inputs[f.Key]; ok && value != "" {
+				args = append(args, "--set", fmt.Sprintf("%s.%s=%s", name, f.Key, value))
+			}
+		}
+	}
+	return args, nil
 }
 
 // examine — examine(name, port): приложение из каталога и не manual, порт —
 // целое 1024..65535, приложение не установлено, `self-host doctor` подтвердил
 // готовность (run.end), порт свободен (bind 0.0.0.0:port). Возвращает warnings.
 func (s *Service) examine(nameVal, portVal any) ([]string, error) {
+	return s.examineInputs(nameVal, portVal, nil)
+}
+
+// examineInputs — examine() с параметрами приложения (--set <id>.<key>=...).
+func (s *Service) examineInputs(nameVal, portVal any, inputs map[string]string) ([]string, error) {
 	name, isStr := asString(nameVal)
 	if isStr {
 		item, ok := s.apps[name]
@@ -941,7 +1080,7 @@ func (s *Service) examine(nameVal, portVal any) ([]string, error) {
 	if _, ok := installedApps[name]; ok {
 		return nil, rejected("Приложение уже есть на сервере.")
 	}
-	opts, err := s.options(name, port)
+	opts, err := s.optionsInputs(name, port, inputs)
 	if err != nil {
 		return nil, err
 	}
@@ -1006,12 +1145,17 @@ func (s *Service) examine(nameVal, portVal any) ([]string, error) {
 // в catalog-job.json. Ошибка запуска/таймаута (runx: stderr = имя исключения
 // Python) или проверки → «Не удалось проверить результат…».
 func (s *Service) install(name string, port int) {
+	s.installInputs(name, port, nil)
+}
+
+// installInputs — install() с параметрами приложения.
+func (s *Service) installInputs(name string, port int, inputs map[string]string) {
 	defer func() {
 		s.mu.Lock()
 		s.running = false
 		s.mu.Unlock()
 	}()
-	opts, err := s.options(name, port)
+	opts, err := s.optionsInputs(name, port, inputs)
 	if err != nil {
 		// Python: KeyError из options() не входит в except-список install().
 		return
@@ -1109,17 +1253,37 @@ func (s *Service) startPlan(body any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	warnings, err := s.examine(idVal, portVal)
+	name, nameIsString := asString(idVal)
+	port, _ := jsonIntOnly(portVal)
+	var params map[string]string
+	if nameIsString {
+		if item, ok := s.apps[name]; ok {
+			if isManual, err := s.manual(name, item); err == nil && !isManual {
+				raw := ""
+				if rawVal, ok := obj.get("inputs"); ok {
+					text, isString := asString(rawVal)
+					if !isString {
+						return nil, errPy("plan: inputs не строка")
+					}
+					raw = text
+				}
+				parsed, err := parseInputs(name, item, raw)
+				if err != nil {
+					return nil, err
+				}
+				params = parsed
+			}
+		}
+	}
+	warnings, err := s.examineInputs(idVal, portVal, params)
 	if err != nil {
 		return nil, err
 	}
-	name, _ := asString(idVal)
-	port, _ := jsonIntOnly(portVal)
 	revision, err := randRevision()
 	if err != nil {
 		return nil, err
 	}
-	p := plan{Revision: revision, ID: name, Port: port, Warnings: warnings}
+	p := plan{Revision: revision, ID: name, Port: port, Warnings: warnings, Inputs: params}
 	s.setPlanLocked(revision, planEntry{deadline: s.mono().Add(planTTL), plan: p})
 	return p, nil
 }
@@ -1158,7 +1322,7 @@ func (s *Service) startInstall(body any) (any, error) {
 	if !equalString(entry.plan.ID, idVal) || !intEqualsAny(entry.plan.Port, portVal) {
 		return nil, repeat
 	}
-	warnings, err := s.examine(idVal, portVal)
+	warnings, err := s.examineInputs(idVal, portVal, entry.plan.Inputs)
 	if err != nil {
 		return nil, err
 	}
@@ -1170,7 +1334,7 @@ func (s *Service) startInstall(body any) (any, error) {
 		return nil, err
 	}
 	s.running = true
-	s.goInstall(entry.plan.ID, entry.plan.Port)
+	s.goInstall(entry.plan.ID, entry.plan.Port, entry.plan.Inputs)
 	j, err := s.jobState(s.running)
 	if err != nil {
 		return nil, err

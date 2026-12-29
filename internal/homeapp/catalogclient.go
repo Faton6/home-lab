@@ -34,10 +34,12 @@ func (o jsonObject) boolean(key string) (bool, bool) {
 	return false, false
 }
 
-// catalogPlan — Plan(App): id + port 1024..65535 (Strict).
+// catalogPlan — Plan(App): id + port 1024..65535 (Strict) + необязательные
+// параметры приложения строкой (key=value по строке; разбирает каталог).
 type catalogPlan struct {
-	ID   string `json:"id"`
-	Port int64  `json:"port"`
+	ID     string  `json:"id"`
+	Port   int64   `json:"port"`
+	Inputs *string `json:"inputs,omitempty"`
 }
 
 // catalogInstall — Install(Plan): + revision < 2^52 и confirm: true (Strict).
@@ -149,12 +151,19 @@ func (a *api) catalogPlan(w http.ResponseWriter, r *http.Request) *httpErr {
 	if e != nil {
 		return e
 	}
-	if !obj.only("id", "port") {
+	if !obj.only("id", "port", "inputs") {
 		return invalidRequest()
 	}
 	plan, ok := parseCatalogPlan(obj)
 	if !ok {
 		return invalidRequest()
+	}
+	if _, has := obj["inputs"]; has {
+		text, isString := obj.str("inputs")
+		if !isString || utf8.RuneCountInString(text) > 4096 {
+			return invalidRequest()
+		}
+		plan.Inputs = &text
 	}
 	data, _, e := a.catalogCall("plan", plan)
 	if e != nil {
