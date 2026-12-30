@@ -203,18 +203,24 @@ function userForm(user) {
       <label>Имя<input name="name" required maxlength="60" value="${esc(user?.name)}"></label>
       <label>Доверенный выход<textarea name="data" placeholder="vless://…" required></textarea></label>`, submit)
   }
+  if (!user) {
+    return dialog('Новый пользователь', `
+      <label>Ник<input name="name" required maxlength="48" autocomplete="off"></label>
+      <small>Orbit создаст пользователя и профиль VLESS Manager с этим ником; свободный профиль с таким именем будет привязан.</small>`,
+      submit, 'Выпустить')
+  }
   const available = catalog.accounts.filter(a => !a.uid || a.uid===uid)
   if (!available.length) {
     return dialog('VLESS Manager',catalog.available?'<p>Все доступные профили уже привязаны к подпискам.</p>':
       '<p>Обновите каталог VPN и повторите попытку.</p>')
   }
   const options = available.map(a=>`<option value="${esc(a.ref)}" ${a.uid===uid?'selected':''}>${esc(a.name)}</option>`)
-  dialog(user?'Изменить выход':'Новая подписка', `
+  dialog('Изменить выход', `
     <label>Пользователь VLESS Manager<select required name="trusted_ref">
       <option value="">Выберите профиль</option>${options.join('')}</select></label>
     <label>Имя в Orbit<input name="name" maxlength="60" value="${esc(user?.name)}" placeholder="Как в VLESS Manager"></label>
-    <small>Orbit получит оба выхода автоматически. ${user?'Ссылка подписки сохранится.':'После выпуска будут доступны ссылка и QR.'}</small>`,
-    submit, user?'Сохранить':'Выпустить')
+    <small>Orbit получит оба выхода автоматически. Ссылка подписки сохранится.</small>`,
+    submit, 'Сохранить')
 }
 
 function providers() {
@@ -330,7 +336,8 @@ view.onclick = e => {
   const isUser = action==='remove-user'||action==='rotate'
   if (action==='reset' && dirty) return notice('Сначала сохраните расход или сбросьте изменения кнопкой «Обновить».',true)
   dialog(titles[action]+' · '+(isUser?user:provider).name,
-    isUser?'<p>Старая ссылка перестанет обновляться. Скачанные ключи останутся действующими.</p>':'<p>Показания этого провайдера будут удалены.</p>',
+    action==='remove-user'?'<p>Пользователь и его профиль VLESS Manager будут удалены: подписка и ключи перестанут работать.</p>'
+      :isUser?'<p>Старая ссылка перестанет обновляться. Скачанные ключи останутся действующими.</p>':'<p>Показания этого провайдера будут удалены.</p>',
     ()=>change({action,...(isUser?{uid:id}:{pid:id})}),'Подтвердить')
 }
 refreshWithLock()

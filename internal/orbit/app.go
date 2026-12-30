@@ -84,6 +84,9 @@ type AppConfig struct {
 	DownloadClient   *http.Client
 	DownloadResolver *net.Resolver
 	Now              func() time.Time
+	// Provision — выдача/удаление профиля VLESS Manager по нику (nil —
+	// провижининг не настроен, действие user без trusted_ref/data — прежнее).
+	Provision ProfileProvisioner
 }
 
 // App — HTTP-приложение Orbit.
@@ -94,6 +97,7 @@ type App struct {
 	downloadClient   *http.Client
 	downloadResolver *net.Resolver
 	now              func() time.Time
+	provision        ProfileProvisioner
 	mux              *http.ServeMux
 	handler          http.Handler
 }
@@ -124,7 +128,7 @@ func NewApp(cfg AppConfig) (*App, error) {
 	a := &App{
 		store: store, base: base, trusted: trusted,
 		downloadClient: cfg.DownloadClient, downloadResolver: cfg.DownloadResolver,
-		now: now,
+		now: now, provision: cfg.Provision,
 	}
 	a.mux = http.NewServeMux()
 	a.mux.HandleFunc("GET /{$}", a.handleIndex)
@@ -1015,6 +1019,25 @@ func (a *App) handleChange(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		providerNodes, providerSkipped = nodes, skipped
+	}
+
+	// «Ник → учётка Orbit + профиль VLESS Manager»: action=user без uid,
+	// trusted_ref и data создаёт пользователя и профиль с этим ником
+	// (свободный профиль с тем же именем переиспользуется). remove-user
+	// сперва удаляет профиль VLESS Manager, затем пользователя.
+	if x.Action == "user" && x.UID == 0 && x.TrustedRef == "" && x.Data == "" && trimPySpace(x.Name) != "" {
+		if err := a.createUserByNick(ctx, trimPySpace(x.Name)); err != nil {
+			a.respondError(w, err)
+			return
+		}
+		writeOK(w)
+		return
+	}
+	if x.Action == "remove-user" && a.provision != nil {
+		if err := a.deprovisionUser(ctx, x.UID); err != nil {
+			a.respondError(w, err)
+			return
+		}
 	}
 
 	err := a.store.WithTx(ctx, func(conn *sql.Conn) error {

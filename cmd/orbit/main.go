@@ -33,10 +33,23 @@ func main() {
 		URL:     os.Getenv("ORBIT_CATALOG_URL"),
 		KeyPath: os.Getenv("ORBIT_CATALOG_KEY"),
 	})
+	// Провижининг профиля VLESS Manager по нику: включается, когда задан
+	// ORBIT_VLESS_HOST (SSH-обёртка orbit-provision-ssh на VPN-сервере).
+	var provision orbit.ProfileProvisioner
+	if p := orbit.NewProvisioner(orbit.ProvisionConfig{
+		Host:       os.Getenv("ORBIT_VLESS_HOST"),
+		Port:       os.Getenv("ORBIT_VLESS_PORT"),
+		User:       os.Getenv("ORBIT_VLESS_USER"),
+		KeyPath:    os.Getenv("ORBIT_VLESS_KEY"),
+		KnownHosts: os.Getenv("ORBIT_VLESS_KNOWN_HOSTS"),
+	}); p.Enabled() {
+		provision = p
+	}
 	app, err := orbit.NewApp(orbit.AppConfig{
-		DBPath:  dbPath,
-		Base:    os.Getenv("ORBIT_PUBLIC"),
-		Trusted: trusted,
+		DBPath:    dbPath,
+		Base:      os.Getenv("ORBIT_PUBLIC"),
+		Trusted:   trusted,
+		Provision: provision,
 	})
 	if err != nil {
 		log.Fatalf("orbit: %v", err)
