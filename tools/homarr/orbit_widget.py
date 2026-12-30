@@ -134,7 +134,7 @@ REQUESTS = {
         "permission": "full",
         "method": "POST",
         "path": "/lab/orbit/change",
-        "confirmation": "Удалить пользователя и его показания расхода?",
+        "confirmation": "Удалить пользователя и его профиль VLESS Manager? Подписка и ключи перестанут работать.",
         "invalidates": ["state"],
         "body": {"action": "remove-user", "uid": {"$param": "uid"}},
     },
